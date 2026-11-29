@@ -1,55 +1,51 @@
 
+# -*- coding: utf-8 -*-
+"""
+main.py — Random Forest sur le dataset drug_induced_autoimmunity_prediction
+"""
+
 import time
 import numpy as np
 import pandas as pd
-from decision_tree import DecisionTreeClassifier
+from random_forest import RandomForestClassifier
 
-# Parameters
-MAX_DEPTH = 3
-MIN_SAMPLES_SPLIT = 7
+train_path = "drug_induced_autoimmunity_prediction/DIA_trainingset_RDKit_descriptors.csv"
+test_path = "drug_induced_autoimmunity_prediction/DIA_testset_RDKit_descriptors.csv"
 
-# Start timer
 start = time.time()
 
-# Load datasets
-train = pd.read_csv(
-    "drug_induced_autoimmunity_prediction/DIA_trainingset_RDKit_descriptors.csv"
-)
-test = pd.read_csv(
-    "drug_induced_autoimmunity_prediction/DIA_testset_RDKit_descriptors.csv"
-)
+train = pd.read_csv(train_path)
+test = pd.read_csv(test_path)
 
-# Separate features (X) and labels (y)
 X_train = train.drop(columns=["Label", "SMILES"], errors="ignore")
-y_train = train["Label"].astype(int)
+y_train = train["Label"].astype(int).to_numpy()
 
 X_test = test.drop(columns=["Label", "SMILES"], errors="ignore")
-y_test = test["Label"].astype(int)
+y_test = test["Label"].astype(int).to_numpy()
 
-# Ensure training and test data use the same features in the same order
-X_test = X_test.reindex(columns=X_train.columns)
-
-# Convert features to numeric values
 X_train = X_train.apply(pd.to_numeric, errors="coerce").fillna(0).to_numpy()
 X_test = X_test.apply(pd.to_numeric, errors="coerce").fillna(0).to_numpy()
 
-y_train = y_train.to_numpy()
-y_test = y_test.to_numpy()
+if X_test.shape[1] != X_train.shape[1]:
+    X_tr_df = train.drop(columns=["Label", "SMILES"], errors="ignore")
+    X_te_df = test.drop(columns=["Label", "SMILES"], errors="ignore")
+    common = [c for c in X_tr_df.columns if c in X_te_df.columns]
+    X_train = X_tr_df[common].apply(pd.to_numeric, errors="coerce").fillna(0).to_numpy()
+    X_test = X_te_df[common].apply(pd.to_numeric, errors="coerce").fillna(0).to_numpy()
 
-# Train the decision tree
-model = DecisionTreeClassifier(
-    max_depth=MAX_DEPTH,
-    min_samples_split=MIN_SAMPLES_SPLIT
+model = RandomForestClassifier(
+    n_trees=100,
+    max_depth=None,
+    min_samples_split=2,
+    max_features="sqrt",
+    random_state=42,
+    verbose=False,
 )
 
 model.fit(X_train, y_train)
-
-# Make predictions
 predictions = model.predict(X_test)
 
-# Calculate accuracy
 accuracy = np.mean(np.array(predictions) == y_test)
 
 print(f"Test accuracy: {accuracy * 100:.2f}%")
 print(f"Execution time: {time.time() - start:.2f} seconds")
-l
