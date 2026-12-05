@@ -1,0 +1,17 @@
+save du modele  tree and random forest save the tree to use it dirtectly next time 
+arbre binaire donc elle doit etre arbre a plusieurs childre not just left and right 
+trie une seule fois 
+categorical data (numeric data error )
+remove unecessary variable like classes calculated twice
+Clean code it looks too much IA make it more simple it looks complciated and ia generated 
+*str* affichage textuelle de l arbre 
+space complexity 
+don t creaet copy of new data 
+don t mix sub treatements 
+use methods each sub treatement put it in a method 
+random sampling better one 
+feature sampling better one 
+take care paramaeters and attributes 
+
+
+
