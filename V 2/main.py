@@ -20,7 +20,7 @@ def build_model():
         n_trees=100,
         max_depth=None,
         min_samples_split=2,
-        max_branches=3,
+        max_branches=2,
         random_state=42,
     )
 

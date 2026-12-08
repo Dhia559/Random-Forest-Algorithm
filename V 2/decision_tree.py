@@ -30,23 +30,19 @@ class Node:
 
 class DecisionTreeClassifier:
     def __init__(self, max_depth=None, min_samples_split=2,
-                 max_branches=3, random_state=None):
-        # --- Paramètres fixés par l'utilisateur ---
-        self.max_depth = max_depth                  # profondeur max (None = illimitée)
-        self.min_samples_split = min_samples_split  # nb min de lignes pour tenter un split
-        self.max_branches = max_branches            # nb max d'intervalles pour le numérique
+                 max_branches=2, random_state=None):
+        self.max_depth = max_depth                  
+        self.max_branches = max_branches           
         self._rng = random.Random(random_state)     # générateur aléatoire (graine = random_state)
 
-        # --- Attributs appris pendant fit (suffixe _) ---
-        self.root = None              # racine de l'arbre
-        self.n_features_ = None       # nombre de variables (colonnes)
+
+        self.root = None            
+        self.n_features_ = None       
         self.is_categorical_ = None   # liste de booléens : variable catégorielle ou non
         self.bin_edges_ = None        # {variable -> liste triée de bornes d'intervalles}
-        self.max_features_ = None     # nb de variables tirées à chaque split
+        self.max_features_ = None    
 
-    # ------------------------------------------------------------------
     # API publique
-    # ------------------------------------------------------------------
     def fit(self, X, y, sample_indices=None):
         self.n_features_ = len(X[0])  # nombre de colonnes
 
@@ -86,9 +82,8 @@ class DecisionTreeClassifier:
         # Affichage textuel de l'arbre (déclenché par print(model)).
         return self.to_text()
 
-    # ------------------------------------------------------------------
+    
     # Préparation des données
-    # ------------------------------------------------------------------
     def _detect_categorical(self, X):
         # Si une valeur d'une colonne n'est pas un nombre, la colonne est catégorielle.
         est_categoriel = [False] * self.n_features_
@@ -126,9 +121,8 @@ class DecisionTreeClassifier:
                     edges.append(edge)
         return edges
 
-    # ------------------------------------------------------------------
+    
     # Construction de l'arbre
-    # ------------------------------------------------------------------
     def _build(self, X, y, indices, depth):
         # Compte les classes parmi les lignes de ce noeud.
         comptes = Counter(y[i] for i in indices)
@@ -197,17 +191,17 @@ class DecisionTreeClassifier:
         if self.is_categorical_[feature]:
             # Catégoriel : une clé par modalité.
             for i in indices:
-                groupes.setdefault(X[i][feature], []).append(i)
-            return groupes
+                groupes.setdefault(X[i][feature], []).append(i)  # clé = "a" / "b" / "c"
+            return groupes #{"a": [0, 2], "b": [1], "c": [3]}
 
         # Numérique : une clé par intervalle (via les bornes précalculées).
         edges = self.bin_edges_.get(feature)
         if not edges:
             return groupes
         for i in indices:
-            cle = bisect.bisect_right(edges, X[i][feature])
-            groupes.setdefault(cle, []).append(i)
-        return groupes
+            cle = bisect.bisect_right(edges, X[i][feature]) # 0, 1, 2, ...
+            groupes.setdefault(cle, []).append(i)  
+        return groupes #{"a": [0, 2], "b": [1], "c": [3]}
 
     # Impureté (indice de Gini)
 

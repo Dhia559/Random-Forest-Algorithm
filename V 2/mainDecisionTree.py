@@ -18,7 +18,7 @@ def build_model():
     return DecisionTreeClassifier(
         max_depth=3,
         min_samples_split=2,
-        max_branches=3,
+        max_branches=2,
         random_state=42,
     )
 

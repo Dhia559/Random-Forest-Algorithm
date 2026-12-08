@@ -10,7 +10,7 @@ from decision_tree import DecisionTreeClassifier
 
 class RandomForestClassifier:
     def __init__(self, n_trees=25, max_depth=None, min_samples_split=2,
-                 max_branches=3, random_state=None):
+                 max_branches=2, random_state=None):
         # --- Paramètres fixés par l'utilisateur ---
         self.n_trees = n_trees
         self.max_depth = max_depth
@@ -23,9 +23,9 @@ class RandomForestClassifier:
         self.trees = []        # liste des arbres entraînés
         self.classes_ = None   # classes connues (sert au départage des votes)
 
-    # ------------------------------------------------------------------
+    
     # API publique
-    # ------------------------------------------------------------------
+    
     def fit(self, X, y):
         self._check_data(X, y)
         self.classes_ = sorted(set(y), key=str)
